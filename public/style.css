@@ -133,17 +133,19 @@ button:disabled {
 }
 
 .tab-header {
-  display: flex;
+  display:flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 12px;
   padding: 5px;
+  flex-wrap: wrap;
 }
 
 .tab-buttons {
   display: flex;
   justify-content: space-between;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .equiped-badges {
@@ -466,6 +468,7 @@ button:disabled {
 
   .room-card {
     grid-template-columns: 1fr;
+    flex-wrap: wrap;
   }
   .room-info span {
     word-break: break-word;

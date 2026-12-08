@@ -7,7 +7,6 @@ export default function AchievementsModal({ achievementsInfo }) {
   const [selectedAchievementId, setSelectedAchievementId] = useState(null);
   const [showDescription, setShowDescription] = useState(false);
 
-  // Seleciona a primeira categoria quando os dados chegam.
   useEffect(() => {
     if (!categories.length) return;
 
@@ -22,7 +21,6 @@ export default function AchievementsModal({ achievementsInfo }) {
 
   const achievements = selectedCategory?.achievements ?? [];
 
-  // Seleciona a primeira conquista da categoria atual.
   useEffect(() => {
     setSelectedAchievementId(achievements[0]?.id ?? null);
     setShowDescription(false);
@@ -32,12 +30,10 @@ export default function AchievementsModal({ achievementsInfo }) {
     (achievement) => achievement.id === selectedAchievementId,
   );
 
-  // Seleciona uma categoria.
   function handleCategorySelect(categoryId) {
     setSelectedCategoryId(categoryId);
   }
 
-  // Seleciona uma conquista.
   function handleAchievementSelect(achievementId) {
     setSelectedAchievementId(achievementId);
     setShowDescription(false);
