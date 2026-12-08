@@ -1,14 +1,16 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { fetchFullProfile } from './api/habboApi.js';
-import { calculateLevelInfo, timeSince } from './utils/profileUtils.js';
-import SearchBar from './components/SearchBar.jsx';
-import ProfilePanel from './components/ProfilePanel.jsx';
-import BadgesTab from './components/BadgesTab.jsx';
-import FriendsTab from './components/FriendsTab.jsx';
-import RoomsTab from './components/RoomsTab.jsx';
-import GroupsTab from './components/GroupsTab.jsx';
-import LevelModal from './components/LevelModal.jsx';
-import BackToTop from './components/BackToTop.jsx';
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { fetchFullProfile } from "./api/habboApi.js";
+import { calculateLevelInfo, timeSince } from "./utils/profileUtils.js";
+import { buildAchievementCategories } from "./utils/achievementsUtils";
+import SearchBar from "./components/SearchBar.jsx";
+import ProfilePanel from "./components/ProfilePanel.jsx";
+import BadgesTab from "./components/BadgesTab.jsx";
+import FriendsTab from "./components/FriendsTab.jsx";
+import RoomsTab from "./components/RoomsTab.jsx";
+import GroupsTab from "./components/GroupsTab.jsx";
+import LevelModal from "./components/LevelModal.jsx";
+import AchievementsModal from "./components/AchievementsModal.jsx";
+import BackToTop from "./components/BackToTop.jsx";
 
 const EMPTY_LEVEL_INFO = {
   achievementsPoints: 0,
@@ -20,7 +22,7 @@ const EMPTY_LEVEL_INFO = {
 };
 
 export default function App() {
-  const [usernameInput, setUsernameInput] = useState('');
+  const [usernameInput, setUsernameInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [profile, setProfile] = useState(null);
   const [visibleProfile, setVisibleProfile] = useState(null);
@@ -31,50 +33,66 @@ export default function App() {
   const [groupsCache, setGroupsCache] = useState([]);
   const [achShow, setAchShow] = useState(true);
   const [friendsOn, setFriendsOn] = useState(false);
-  const [badgeSearch, setBadgeSearch] = useState('');
+  const [badgeSearch, setBadgeSearch] = useState("");
   const [badgeSearchApplied, setBadgeSearchApplied] = useState(false);
   const [levelInfo, setLevelInfo] = useState(EMPTY_LEVEL_INFO);
+  const [achievementsInfo, setAchivementsInfo] = useState(null);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
-  const searchProfile = useCallback(async (nameToSearch = usernameInput) => {
-    setLoading(true);
+  const searchProfile = useCallback(
+    async (nameToSearch = usernameInput) => {
+      setLoading(true);
 
-    try {
-      const name = nameToSearch.trim();
-      if (!name) throw new Error('Digite um nome válido');
+      try {
+        const name = nameToSearch.trim();
+        if (!name) throw new Error("Digite um nome válido");
 
-      const data = await fetchFullProfile(name);
-      const profileData = data.profile;
+        const data = await fetchFullProfile(name);
+        const profileData = data.profile;
 
-      setProfile(profileData ? {
-        ...profileData,
-        lastAccessTimeRelative: profileData.lastAccessTime ? timeSince(profileData.lastAccessTime) : null,
-      } : null);
+        setProfile(
+          profileData
+            ? {
+                ...profileData,
+                lastAccessTimeRelative: profileData.lastAccessTime
+                  ? timeSince(profileData.lastAccessTime)
+                  : null,
+              }
+            : null,
+        );
 
-      if (profileData?.profileVisible) {
-        setVisibleProfile(profileData);
-        setSelectedBadges(profileData.selectedBadges || []);
+        if (profileData?.profileVisible) {
+          setVisibleProfile(profileData);
+          setSelectedBadges(profileData.selectedBadges || []);
+        }
+
+        setBadgesCache(data.badges || null);
+        setFriendsCache(data.friends || []);
+        setRoomsCache(data.rooms || []);
+        setGroupsCache(data.groups || []);
+        setBadgeSearchApplied(false);
+
+        setLevelInfo(
+          calculateLevelInfo(
+            profileData?.totalExperience,
+            profileData?.currentLevelCompletePercent,
+            data.achievements.levels,
+            data.badges?.counts?.badges,
+          ),
+        );
+
+        setAchivementsInfo(
+          buildAchievementCategories(data.achievements.achievements),
+        );
+      } catch (error) {
+        console.error(error);
+        window.alert(error.message || "Erro ao buscar informações do usuário");
+      } finally {
+        setLoading(false);
       }
-
-      setBadgesCache(data.badges || null);
-      setFriendsCache(data.friends || []);
-      setRoomsCache(data.rooms || []);
-      setGroupsCache(data.groups || []);
-      setBadgeSearchApplied(false);
-
-      setLevelInfo(calculateLevelInfo(
-        profileData?.totalExperience,
-        profileData?.currentLevelCompletePercent,
-        data.ach,
-        data.badges?.counts?.badges,
-      ));
-    } catch (error) {
-      console.error(error);
-      window.alert(error.message || 'Erro ao buscar informações do usuário');
-    } finally {
-      setLoading(false);
-    }
-  }, [usernameInput]);
+    },
+    [usernameInput],
+  );
 
   const allBadges = badgesCache?.badges?.badges || [];
   const normalBadges = badgesCache?.badges?.normal || [];
@@ -82,11 +100,12 @@ export default function App() {
   const displayedBadges = useMemo(() => {
     if (badgeSearchApplied) {
       const term = badgeSearch.toLowerCase().trim();
-      return allBadges.filter((badge) => (
-        badge.code.toLowerCase().includes(term)
-        || badge.name.toLowerCase().includes(term)
-        || badge.description.toLowerCase().includes(term)
-      ));
+      return allBadges.filter(
+        (badge) =>
+          badge.code.toLowerCase().includes(term) ||
+          badge.name.toLowerCase().includes(term) ||
+          badge.description.toLowerCase().includes(term),
+      );
     }
 
     return achShow ? allBadges : normalBadges;
@@ -103,33 +122,35 @@ export default function App() {
 
   const toggleAchievementVisibility = () => {
     setAchShow((current) => !current);
-    setBadgeSearch('');
+    setBadgeSearch("");
     setBadgeSearchApplied(false);
   };
 
   const selectFriend = (friendName) => {
     setUsernameInput(friendName);
     searchProfile(friendName);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   useEffect(() => {
     const handleScroll = () => setShowBackToTop(window.scrollY > 300);
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener("scroll", handleScroll);
     handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const prepareLevelPopover = () => {
     const bootstrap = window.bootstrap;
-    const helpButton = document.querySelector('#levelModal [data-bs-toggle="popover"]');
+    const helpButton = document.querySelector(
+      '#levelModal [data-bs-toggle="popover"]',
+    );
     if (!bootstrap || !helpButton) return;
     bootstrap.Popover.getInstance(helpButton)?.dispose();
     new bootstrap.Popover(helpButton, {
-      trigger: 'hover focus',
+      trigger: "hover focus",
       html: true,
-      placement: 'top',
-      content: helpButton.getAttribute('data-bs-content'),
+      placement: "top",
+      content: helpButton.getAttribute("data-bs-content"),
     });
   };
 
@@ -168,6 +189,7 @@ export default function App() {
       </div>
 
       <LevelModal levelInfo={levelInfo} />
+      <AchievementsModal achievementsInfo={achievementsInfo} />
       <BackToTop visible={showBackToTop} />
     </>
   );

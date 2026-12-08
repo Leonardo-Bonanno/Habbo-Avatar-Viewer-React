@@ -1,11 +1,11 @@
 const tabs = [
-  { id: 'tab-badges', title: 'Emblemas', image: 'achievements.png', alt: 'Emblemas' },
-  { id: 'tab-friends', title: 'Amigos', image: 'friends.png', alt: 'Amigos' },
-  { id: 'tab-rooms', title: 'Quartos', image: 'rooms.png', alt: 'Quartos' },
-  { id: 'tab-groups', title: 'Grupos', image: 'group.png', alt: 'Grupos' },
+  { id: "tab-badges", title: "Emblemas", image: "achievements.png", alt: "Emblemas",},
+  { id: "tab-friends", title: "Amigos", image: "friends.png", alt: "Amigos" },
+  { id: "tab-rooms", title: "Quartos", image: "rooms.png", alt: "Quartos" },
+  { id: "tab-groups", title: "Grupos", image: "group.png", alt: "Grupos" },
 ];
 
-export default function NavigationTabs({ onShowLevel }) {
+export default function NavigationTabs({ onShowLevel, onShowAchievements }) {
   return (
     <div className="nav buttons-area">
       {tabs.map((tab) => (
@@ -31,8 +31,16 @@ export default function NavigationTabs({ onShowLevel }) {
       >
         <img src="/assets/images/levelProgression.png" alt="Nível" />
       </button>
-      <button className="btn-icon" title="Em breve..." type="button">
-        <img src="/assets/images/box.png" alt="Em breve" />
+      <button
+        className="btn-icon"
+        title="Conquistas"
+        id="btnAchievements"
+        type="button"
+        data-bs-toggle="modal"
+        data-bs-target="#achievementsModal"
+        onClick={onShowAchievements}
+      >
+        <i className="bi bi-trophy" />
       </button>
     </div>
   );
