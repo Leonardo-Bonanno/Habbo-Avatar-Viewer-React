@@ -81,9 +81,7 @@ export default function App() {
           ),
         );
 
-        setAchivementsInfo(
-          buildAchievementCategories(data.achievements.achievements),
-        );
+        setAchivementsInfo(buildAchievementCategories(data.achievements));
       } catch (error) {
         console.error(error);
         window.alert(error.message || "Erro ao buscar informações do usuário");
@@ -189,7 +187,10 @@ export default function App() {
       </div>
 
       <LevelModal levelInfo={levelInfo} />
-      <AchievementsModal achievementsInfo={achievementsInfo} />
+      <AchievementsModal
+        categories={achievementsInfo?.categories ?? []}
+        levels={achievementsInfo?.levels ?? 0}
+      />
       <BackToTop visible={showBackToTop} />
     </>
   );

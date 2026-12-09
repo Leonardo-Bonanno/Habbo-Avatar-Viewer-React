@@ -18,7 +18,7 @@ export function buildAchievementCategories(achievementsInfo) {
   const states = ["enabled", "archived", "disabled"];
 
   states.forEach(state => {
-    const stateGroup = achievementsInfo?.[state] ?? {};
+    const stateGroup = achievementsInfo?.achievements?.[state] ?? {};
 
     if (state === "enabled") {
 
@@ -47,18 +47,21 @@ export function buildAchievementCategories(achievementsInfo) {
     }
   });
 
-  return Object.entries(grouped).map(([category, items]) => {
+  return {
+    levels: achievementsInfo?.levels ?? 0,
 
-    const achieved = items.filter(
-      item => item.state === "archived"
-    );
+    categories: Object.entries(grouped).map(([category, items]) => {
+      const archived = items.filter(
+        item => item.state === "archived"
+      );
 
-    return {
-      id: category,
-      name: CATEGORY_NAMES[category] ?? category,
-      current: achieved.length,
-      max: items.length,
-      achievements: items
-    };
-  });
+      return {
+        id: category,
+        name: CATEGORY_NAMES[category] ?? category,
+        current: archived.length,
+        max: items.length,
+        achievements: items
+      };
+    })
+  };
 }

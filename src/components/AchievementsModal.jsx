@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 
-export default function AchievementsModal({ achievementsInfo }) {
-  const categories = achievementsInfo?.categories ?? [];
+export default function AchievementsModal({ categories = [], levels }) {
 
   const [selectedCategoryId, setSelectedCategoryId] = useState(null);
   const [selectedAchievementId, setSelectedAchievementId] = useState(null);
@@ -39,7 +38,7 @@ export default function AchievementsModal({ achievementsInfo }) {
     setShowDescription(false);
   }
 
-  if (!achievementsInfo) return null;
+  if (!categories.length) return null;
 
   return (
     <div
@@ -92,7 +91,7 @@ export default function AchievementsModal({ achievementsInfo }) {
 
               <div className="total-achievements">
                 Níveis totais alcançados:{" "}
-                <strong>{achievementsInfo.totalLevel}</strong>
+                <strong>{levels}</strong>
               </div>
             </section>
 

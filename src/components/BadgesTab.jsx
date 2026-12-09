@@ -44,7 +44,7 @@ export default function BadgesTab({
             data-bs-html="true"
             data-bs-title={badgeTooltipContent(badge, true)}
           >
-            <img src={`https://images.habbo.com/c_images/album1584/${badge.code}.gif`} alt={badge.name || badge.code} />
+            <img src={`https://images.habbo.com/c_images/album1584/${badge.code}.png`} alt={badge.name || badge.code} />
             {badge.isNew && (
               <span className="position-absolute top-0 start-100 translate-middle p-2 bg-danger border border-light rounded-circle" />
             )}
