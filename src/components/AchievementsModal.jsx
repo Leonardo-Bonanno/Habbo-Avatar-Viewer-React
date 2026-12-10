@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 
 export default function AchievementsModal({ categories = [], levels }) {
-
   const [selectedCategoryId, setSelectedCategoryId] = useState(null);
   const [selectedAchievementId, setSelectedAchievementId] = useState(null);
   const [showDescription, setShowDescription] = useState(false);
@@ -80,7 +79,14 @@ export default function AchievementsModal({ categories = [], levels }) {
                   >
                     <span className="category-name">{category.name}</span>
 
-                    <img className="category-icon" src={category.icon} alt="" />
+                    <img
+                      className="category-icon"
+                      src={`assets/images/${category.id}.png`}
+                      onError={(e) => {
+                        e.currentTarget.src = "assets/images/box.png";
+                      }}
+                      alt=""
+                    />
 
                     <span className="category-count">
                       {category.current}/{category.max}
@@ -90,8 +96,7 @@ export default function AchievementsModal({ categories = [], levels }) {
               </div>
 
               <div className="total-achievements">
-                Níveis totais alcançados:{" "}
-                <strong>{levels}</strong>
+                Níveis totais alcançados: <strong>{levels}</strong>
               </div>
             </section>
 
