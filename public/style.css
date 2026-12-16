@@ -133,7 +133,7 @@ button:disabled {
 }
 
 .tab-header {
-  display:flex;
+  display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 12px;
@@ -411,10 +411,9 @@ button:disabled {
 .modal-actions {
   display: flex;
   align-items: center;
-  gap: 8px; /* espaço entre ? e X */
+  gap: 8px;
 }
 
-/* botão redondo */
 .help-btn {
   width: 30px;
   height: 30px;
@@ -430,7 +429,6 @@ button:disabled {
   cursor: pointer;
 }
 
-/* evita o esmagamento */
 .help-btn i {
   font-size: 14px;
   line-height: 1;
@@ -438,6 +436,23 @@ button:disabled {
 
 .back-to-top:hover {
   transform: scale(1.1);
+}
+
+.progress {
+  position: relative;
+}
+
+.progress-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: bold;
+  color: #000;
+  pointer-events: none;
 }
 
 /* Mobile */
@@ -481,7 +496,6 @@ button:disabled {
     word-break: break-word;
   }
 }
-
 
 .achievements-modal {
   background: #e6e6e6;

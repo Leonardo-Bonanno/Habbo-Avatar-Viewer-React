@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
 
-export default function AchievementsModal({ categories = [], levels }) {
+export default function AchievementsModal({ categories = [], levels = 0 }) {
   const [selectedCategoryId, setSelectedCategoryId] = useState(null);
   const [selectedAchievementId, setSelectedAchievementId] = useState(null);
   const [showDescription, setShowDescription] = useState(false);
 
+  // Seleciona a primeira categoria disponível
   useEffect(() => {
-    if (!categories.length) return;
+    if (!categories.length) {
+      setSelectedCategoryId(null);
+      return;
+    }
 
     if (!categories.some((category) => category.id === selectedCategoryId)) {
       setSelectedCategoryId(categories[0].id);
@@ -19,6 +23,7 @@ export default function AchievementsModal({ categories = [], levels }) {
 
   const achievements = selectedCategory?.achievements ?? [];
 
+  // Seleciona a primeira conquista da categoria
   useEffect(() => {
     setSelectedAchievementId(achievements[0]?.id ?? null);
     setShowDescription(false);
@@ -27,6 +32,16 @@ export default function AchievementsModal({ categories = [], levels }) {
   const selectedAchievement = achievements.find(
     (achievement) => achievement.id === selectedAchievementId,
   );
+
+  // Dados de progresso da conquista
+  const currentLevel = selectedAchievement?.userProgress?.currentLevel ?? 0;
+  const currentScore = selectedAchievement?.userProgress?.currentScore ?? 0;
+  const maxLevel = selectedAchievement?.levels ?? 0;
+  const nextLevelScore = selectedAchievement?.nextLevelScore;
+
+  const progress = nextLevelScore
+    ? Math.min((currentScore / nextLevelScore) * 100, 100)
+    : 100;
 
   function handleCategorySelect(categoryId) {
     setSelectedCategoryId(categoryId);
@@ -82,8 +97,9 @@ export default function AchievementsModal({ categories = [], levels }) {
                     <img
                       className="category-icon"
                       src={`assets/images/${category.id}.png`}
-                      onError={(e) => {
-                        e.currentTarget.src = "assets/images/box.png";
+                      onError={(event) => {
+                        event.currentTarget.onerror = null;
+                        event.currentTarget.src = "assets/images/box.png";
                       }}
                       alt=""
                     />
@@ -112,14 +128,34 @@ export default function AchievementsModal({ categories = [], levels }) {
                       <span>{selectedCategory.current} níveis alcançados</span>
                     </div>
 
-                    <img src={selectedCategory.icon} alt="" />
+                    <img
+                      src={`assets/images/${selectedCategory.id}.png`}
+                      onError={(event) => {
+                        event.currentTarget.onerror = null;
+                        event.currentTarget.src = "assets/images/box.png";
+                      }}
+                      alt=""
+                    />
                   </div>
 
                   {/* CONQUISTA SELECIONADA */}
                   {selectedAchievement && (
                     <>
                       <div className="selected-achievement">
-                        <img src={selectedAchievement.icon} alt="" />
+                        <img
+                          src={
+                            `https://images.habbo.com/c_images/album1584/ACH_${selectedAchievement.name}${selectedAchievement.userProgress.currentLevel || 1}.png` ||
+                            "assets/images/box.png"
+                          }
+                          style={{
+                            filter:
+                              selectedAchievement.userProgress.currentLevel ===
+                              0
+                                ? "grayscale(100%)"
+                                : "none",
+                          }}
+                          alt=""
+                        />
 
                         <span>{selectedAchievement.name}</span>
                       </div>
@@ -127,8 +163,7 @@ export default function AchievementsModal({ categories = [], levels }) {
                       {/* NÍVEL E BOTÃO DE DESCRIÇÃO */}
                       <div className="achievement-level">
                         <span>
-                          Nível {selectedAchievement.level}/
-                          {selectedAchievement.maxLevel}
+                          Nível {currentLevel}/{maxLevel}
                         </span>
 
                         <button
@@ -157,28 +192,33 @@ export default function AchievementsModal({ categories = [], levels }) {
                       {/* DESCRIÇÃO E PROGRESSO */}
                       {showDescription && (
                         <div className="achievement-description">
-                          <p>{selectedAchievement.description}</p>
+                          <p>
+                            {selectedAchievement.description ||
+                              "Descrição indisponível."}
+                          </p>
 
-                          {selectedAchievement.state !== "archieved" && (
-                            <div className="progress">
-                              <div
-                                className="progress-bar bg-success"
-                                role="progressbar"
-                                style={{
-                                  width: `${
-                                    selectedAchievement.progress ?? 0
-                                  }%`,
-                                }}
-                                aria-valuenow={
-                                  selectedAchievement.progress ?? 0
-                                }
-                                aria-valuemin="0"
-                                aria-valuemax="100"
-                              >
-                                {selectedAchievement.progress ?? 0}%
+                          {selectedAchievement.state?.toLowerCase() !==
+                            "archived" &&
+                            selectedAchievement.state?.toLowerCase() !==
+                              "disabled" && (
+                              <div className="progress position-relative">
+                                <div
+                                  className="progress-bar bg-success"
+                                  role="progressbar"
+                                  style={{ width: `${progress}%` }}
+                                  aria-valuenow={progress}
+                                  aria-valuemin="0"
+                                  aria-valuemax="100"
+                                />
+
+                                <span className="progress-label">
+                                  {selectedAchievement.userProgress
+                                    .currentLevel === selectedAchievement.levels
+                                    ? `${selectedAchievement.userProgress.currentScore}/${selectedAchievement.userProgress.currentScore}`
+                                    : `${selectedAchievement.userProgress.currentScore}/${selectedAchievement.nextLevelScore}`}
+                                </span>
                               </div>
-                            </div>
-                          )}
+                            )}
                         </div>
                       )}
                     </>
@@ -192,7 +232,7 @@ export default function AchievementsModal({ categories = [], levels }) {
                         type="button"
                         className={`
                           achievement-card
-                          ${achievement.state}
+                          ${achievement.state?.toLowerCase()}
                           ${
                             selectedAchievementId === achievement.id
                               ? "active"
@@ -202,7 +242,16 @@ export default function AchievementsModal({ categories = [], levels }) {
                         onClick={() => handleAchievementSelect(achievement.id)}
                         title={achievement.name}
                       >
-                        <img src={achievement.icon} alt={achievement.name} />
+                        <img
+                          src={`https://images.habbo.com/c_images/album1584/ACH_${achievement.name}${achievement.userProgress.currentLevel || 1}.png`}
+                          alt={achievement.name}
+                          style={{
+                            filter:
+                              achievement.userProgress.currentLevel === 0
+                                ? "grayscale(100%)"
+                                : "none",
+                          }}
+                        />
                       </button>
                     ))}
                   </div>

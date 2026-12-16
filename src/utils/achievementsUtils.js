@@ -22,46 +22,42 @@ export function buildAchievementCategories(achievementsInfo) {
 
     if (state === "enabled") {
 
-      Object.entries(stateGroup).forEach(([category, items]) => {
-        if (!Array.isArray(items)) return;
+      Object.entries(stateGroup).forEach(([category, data]) => {
+        const items = data?.achievements ?? [];
 
-        if (!grouped[category]) {
-          grouped[category] = [];
-        }
-
-        grouped[category].push(
-          ...items.map(item => ({
+        grouped[category] = {
+          achievements: items.map(item => ({
             ...item,
             state
-          }))
-        );
+          })),
+          current: data?.currentLevels ?? 0,
+          max: data?.maxLevels ?? 0
+        };
       });
 
     } else {
       if (!Array.isArray(stateGroup)) return;
 
-      grouped[state] = stateGroup.map(item => ({
-        ...item,
-        state
-      }));
+      grouped[state] = {
+        achievements: stateGroup.map(item => ({
+          ...item,
+          state
+        })),
+        current: state === "archived" ? stateGroup.length : 0,
+        max: stateGroup.length
+      };
     }
   });
 
   return {
     levels: achievementsInfo?.levels ?? 0,
 
-    categories: Object.entries(grouped).map(([category, items]) => {
-      const archived = items.filter(
-        item => item.state === "archived"
-      );
-
-      return {
-        id: category,
-        name: CATEGORY_NAMES[category] ?? category,
-        current: archived.length,
-        max: items.length,
-        achievements: items
-      };
-    })
+    categories: Object.entries(grouped).map(([category, data]) => ({
+      id: category,
+      name: CATEGORY_NAMES[category] ?? category,
+      current: data.current,
+      max: data.max,
+      achievements: data.achievements
+    }))
   };
 }

@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import NavigationTabs from "./NavigationTabs.jsx";
 import { useBootstrapTooltips } from "../hooks/useBootstrapTooltips.js";
-import { badgeTooltipContent } from "../utils/profileUtils.js";
+import { timeSince, badgeTooltipContent } from "../utils/profileUtils.js";
 
 const AVATAR_PLACEHOLDER = "/assets/images/avatarPlaceholder.png";
 
@@ -52,7 +52,7 @@ export default function ProfilePanel({
               {visibleProfile?.profileVisible ? (
                 <>
                   🕒 <strong>Último login:</strong>{" "}
-                  {visibleProfile.lastAccessTimeRelative}
+                  {timeSince(visibleProfile.lastAccessTime)}
                 </>
               ) : (
                 ""
@@ -89,7 +89,7 @@ export default function ProfilePanel({
               >
                 {badge && (
                   <img
-                    src={`https://images.habbo.com/c_images/album1584/${badge.code}.gif`}
+                    src={`https://images.habbo.com/c_images/album1584/${badge.code}.png`}
                     alt={badge.name || badge.code}
                   />
                 )}
