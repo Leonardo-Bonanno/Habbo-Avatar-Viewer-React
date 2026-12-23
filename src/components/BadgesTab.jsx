@@ -31,7 +31,7 @@ export default function BadgesTab({
             title={hideAchievements ? 'Mostrar conquistas' : 'Ocultar conquistas'}
             onClick={onToggleAchievements}
           >
-            <img src="/assets/images/achievements.png" alt="" title="Esconder conquistas" />
+            <img src={`assets/images/achievements.png`} alt="" title="Esconder conquistas" />
           </button>
         </div>
       </div>

@@ -3,7 +3,7 @@ import NavigationTabs from "./NavigationTabs.jsx";
 import { useBootstrapTooltips } from "../hooks/useBootstrapTooltips.js";
 import { timeSince, badgeTooltipContent } from "../utils/profileUtils.js";
 
-const AVATAR_PLACEHOLDER = "/assets/images/avatarPlaceholder.png";
+const AVATAR_PLACEHOLDER = `${import.meta.env.BASE_URL}assets/images/avatarPlaceholder.png`;
 
 export default function ProfilePanel({
   profile,

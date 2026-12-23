@@ -17,7 +17,7 @@ export default function NavigationTabs({ onShowLevel, onShowAchievements }) {
           type="button"
           title={tab.title}
         >
-          <img src={`/assets/images/${tab.image}`} alt={tab.alt} />
+          <img src={`${import.meta.env.BASE_URL}assets/images/${tab.image}`} alt={tab.alt} />
         </button>
       ))}
       <button
@@ -29,7 +29,7 @@ export default function NavigationTabs({ onShowLevel, onShowAchievements }) {
         data-bs-target="#levelModal"
         onClick={onShowLevel}
       >
-        <img src="/assets/images/levelProgression.png" alt="Nível" />
+        <img src={`${import.meta.env.BASE_URL}assets/images/levelProgression.png`} alt="Nível" />
       </button>
       <button
         className="btn-icon"

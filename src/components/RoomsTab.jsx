@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { useBootstrapTooltips } from '../hooks/useBootstrapTooltips.js';
 
-const ROOM_PLACEHOLDER = '/assets/images/roomPlaceholder.png';
+const ROOM_PLACEHOLDER = `${import.meta.env.BASE_URL}assets/images/roomPlaceholder.png`;
 
 export default function RoomsTab({ rooms }) {
   const listRef = useRef(null);
@@ -38,7 +38,7 @@ export default function RoomsTab({ rooms }) {
                 data-bs-title="Ir para página do quarto"
                 aria-label={`Abrir quarto ${room.name}`}
               >
-                <img src="/assets/images/goTo.png" alt="Abrir" />
+                <img src={`assets/images/goTo.png`} alt="Abrir" />
               </a>
             </div>
           </div>

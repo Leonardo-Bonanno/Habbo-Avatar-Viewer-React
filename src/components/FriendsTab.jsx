@@ -16,7 +16,7 @@ export default function FriendsTab({ friends, onlyOnline, onToggleOnline, onSele
           title={onlyOnline ? 'Todos amigos' : 'Somente online'}
           onClick={onToggleOnline}
         >
-          <img src="/assets/images/friends.png" alt="" title="Somente online" />
+          <img src={`assets/images/friends.png`} alt="" title="Somente online" />
         </button>
       </div>
       <div id="friends-list" className="friends-grid" ref={listRef}>

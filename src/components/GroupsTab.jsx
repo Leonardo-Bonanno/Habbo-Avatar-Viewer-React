@@ -34,7 +34,7 @@ export default function GroupsTab({ groups }) {
                 data-bs-title="Ir para quartel do grupo"
                 aria-label={`Abrir grupo ${group.name}`}
               >
-                <img src="/assets/images/goTo.png" alt="Abrir" />
+                <img src={`${import.meta.env.BASE_URL}assets/images/goTo.png" alt="Abrir`} />
               </a>
             </div>
           </div>
